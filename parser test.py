@@ -23,21 +23,13 @@ def split_into_chunks(text, page_number, chunk_size=3000, overlap=300):
         start = end - overlap
 
     return chunks
-
-
 chunks = []
 with pymupdf.open("Tyndall NRL Doc.pdf") as doc:
     for page_index in range(len(doc)):
         page_text = doc.load_page(page_index).get_text()
         chunks.extend(split_into_chunks(page_text, page_index + 1))
-
-question = "what is the percent of outages on privatized systems for FY 2019? "
+question = "What are the operational energy initiatives for the army and navy?"
 selected_chunks = chunks  # Test only; this may be too much text for a large PDF.
-
-
-
-
-
 embedding_response = embed(model = "embeddinggemma", input=[chunk["text"] for chunk in chunks])
 client = chromadb.PersistentClient(path="./chroma_db")
 collection = client.get_or_create_collection("pdf_chunks")
@@ -54,5 +46,4 @@ response = chat(
         
     }],
 )
-
 print(response.message.content)
